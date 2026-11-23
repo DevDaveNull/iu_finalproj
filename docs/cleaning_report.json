@@ -1,4 +1,20 @@
 {
+  "rows_raw": {
+    "train": 20631,
+    "test": 13096
+  },
+  "rows_cleaned": {
+    "train": 20631,
+    "test": 13096
+  },
+  "duplicates_removed": {
+    "train": 0,
+    "test": 0
+  },
+  "na_filled": {
+    "train": 0,
+    "test": 0
+  },
   "dropped_constant": [
     "op_setting_3",
     "sensor_1",
@@ -27,6 +43,61 @@
     "sensor_20",
     "sensor_21"
   ],
-  "rows_train": 20631,
-  "rows_test": 13096
+  "nunique_train": {
+    "op_setting_1": 158,
+    "op_setting_2": 13,
+    "sensor_2": 310,
+    "sensor_3": 3012,
+    "sensor_4": 4051,
+    "sensor_6": 2,
+    "sensor_7": 513,
+    "sensor_8": 53,
+    "sensor_9": 6403,
+    "sensor_11": 159,
+    "sensor_12": 427,
+    "sensor_13": 56,
+    "sensor_14": 6078,
+    "sensor_15": 1918,
+    "sensor_17": 13,
+    "sensor_20": 120,
+    "sensor_21": 4745
+  },
+  "std_train": {
+    "op_setting_1": 0.002187,
+    "op_setting_2": 0.000293,
+    "sensor_2": 0.500053,
+    "sensor_3": 6.13115,
+    "sensor_4": 9.000605,
+    "sensor_6": 0.001389,
+    "sensor_7": 0.885092,
+    "sensor_8": 0.070985,
+    "sensor_9": 22.08288,
+    "sensor_11": 0.267087,
+    "sensor_12": 0.737553,
+    "sensor_13": 0.071919,
+    "sensor_14": 19.076176,
+    "sensor_15": 0.037505,
+    "sensor_17": 1.548763,
+    "sensor_20": 0.180746,
+    "sensor_21": 0.108251
+  },
+  "outliers_train_iqr": {
+    "op_setting_1": 105,
+    "op_setting_2": 0,
+    "sensor_2": 128,
+    "sensor_3": 165,
+    "sensor_4": 120,
+    "sensor_6": 406,
+    "sensor_7": 110,
+    "sensor_8": 320,
+    "sensor_9": 1686,
+    "sensor_11": 167,
+    "sensor_12": 146,
+    "sensor_13": 161,
+    "sensor_14": 1543,
+    "sensor_15": 120,
+    "sensor_17": 81,
+    "sensor_20": 117,
+    "sensor_21": 136
+  }
 }
