@@ -16,6 +16,7 @@ DATABASE_URL = os.getenv(
 KEY = ['unit_id', 'cycle']
 FEATURE_COLS = ['op_setting_1', 'op_setting_2', 'op_setting_3'] + \
                [f'sensor_{i}' for i in range(1, 22)]
+QUASI_CONSTANT_THRESHOLD = 0.95
 
 
 def check_values(df):
@@ -60,6 +61,13 @@ def find_constant(df):
     return nunique[nunique <= 1].index.tolist()
 
 
+def find_quasi_constant(df, cols, threshold=QUASI_CONSTANT_THRESHOLD):
+    """Почти константные признаки: самое частое значение занимает не меньше threshold строк."""
+    top_share = {c: float(df[c].value_counts(normalize=True).iloc[0]) for c in cols}
+    quasi = [c for c, share in top_share.items() if share >= threshold]
+    return quasi, top_share
+
+
 def outlier_counts(df, cols):
     """Число выбросов по правилу IQR. Выбросы не удаляются, только фиксируются."""
     counts = {}
@@ -84,12 +92,17 @@ def main():
     assert len(train) == len(train_raw) - train_stats['duplicates_removed'], 'потеряны строки в train'
     assert len(test) == len(test_raw) - test_stats['duplicates_removed'], 'потеряны строки в test'
 
+    # Решения принимаем только по train
     constant = find_constant(train)
-    train = train.drop(columns=constant)
-    test = test.drop(columns=constant)
+    after_constant = [c for c in FEATURE_COLS if c not in constant]
+    quasi, top_share = find_quasi_constant(train, after_constant)
+
+    drop_cols = constant + quasi
+    train = train.drop(columns=drop_cols)
+    test = test.drop(columns=drop_cols)
     assert list(train.columns) == list(test.columns), 'колонки train и test не совпадают'
 
-    kept = [c for c in FEATURE_COLS if c not in constant]
+    kept = [c for c in FEATURE_COLS if c not in drop_cols]
 
     for name, df in [('train_fd001', train), ('test_fd001', test)]:
         df.to_sql(name, engine, schema='cleaned', if_exists='replace',
@@ -104,6 +117,9 @@ def main():
         'na_filled': {'train': train_stats['na_filled'],
                       'test': test_stats['na_filled']},
         'dropped_constant': constant,
+        'dropped_quasi_constant': quasi,
+        'quasi_constant_threshold': QUASI_CONSTANT_THRESHOLD,
+        'top_value_share_train': {c: round(v, 4) for c, v in top_share.items()},
         'kept_features': kept,
         'nunique_train': {c: int(v) for c, v in train[kept].nunique().items()},
         'std_train': {c: float(round(v, 6)) for c, v in train[kept].std().items()},
@@ -115,6 +131,7 @@ def main():
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
 
     print('Удалены константные признаки:', constant)
+    print('Удалены почти константные признаки:', quasi)
     print('Оставлено признаков:', len(kept))
     print('Дубликатов удалено (train, test):', train_stats['duplicates_removed'], test_stats['duplicates_removed'])
     print('Отчёт сохранён:', report_path)
