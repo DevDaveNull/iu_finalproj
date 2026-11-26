@@ -1,0 +1,26 @@
+{
+  "threshold": 0.84,
+  "all_rows": {
+    "pr_auc": 1.0,
+    "recall": 1.0,
+    "precision": 0.0667,
+    "fpr": 0.0011,
+    "tp": 1.0,
+    "fp": 14.0,
+    "fn": 0.0,
+    "tn": 13081.0
+  },
+  "last_cycle_per_engine": {
+    "pr_auc": 1.0,
+    "recall": 1.0,
+    "precision": 0.25,
+    "fpr": 0.0303,
+    "tp": 1.0,
+    "fp": 3.0,
+    "fn": 0.0,
+    "tn": 96.0
+  },
+  "positives_all_rows": 1,
+  "positives_last_cycle": 1,
+  "note": "single evaluation on official test, threshold fixed in final_config.json"
+}

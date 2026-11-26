@@ -1,0 +1,30 @@
+{
+  "model": "LogisticRegression(class_weight=balanced) + StandardScaler",
+  "features_count": 100,
+  "horizon_cycles": 7,
+  "cv": "GroupKFold(n_splits=5) by unit_id",
+  "seed": 42,
+  "threshold_rule": "max precision with recall>=0.88 and fpr<0.15 on OOF",
+  "main_threshold": 0.84,
+  "min_recall_fold_at_main": 0.8625,
+  "fallback_rule": "if min fold recall < 0.85 use 0.8",
+  "rule_applied": "main",
+  "threshold": 0.84,
+  "feasible_interval": [
+    0.05,
+    0.84
+  ],
+  "oof_metrics": {
+    "pr_auc": 0.8998,
+    "recall": 0.8862,
+    "precision": 0.7347,
+    "fpr": 0.0129
+  },
+  "fold_stability": {
+    "recall_min": 0.8625,
+    "recall_max": 0.9437,
+    "fpr_min": 0.0083,
+    "fpr_max": 0.0189
+  },
+  "test_status": "not used for selection; single evaluation planned"
+}
