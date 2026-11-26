@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 from sqlalchemy import create_engine, text
+from src.features_core import window_features
 
 ROOT = Path(__file__).resolve().parents[1]
 DATABASE_URL = os.getenv(
@@ -34,7 +35,7 @@ def add_targets_test(df, rul_series):
     df['target'] = (df['rul'] <= HORIZON).astype(int)
     return df
 
-
+"""
 def add_window_features(df, sensors):
     """Окна считаются назад: среднее, стандартное отклонение и изменение за окно."""
     df = df.sort_values(KEY).copy()
@@ -49,7 +50,7 @@ def add_window_features(df, sensors):
             new[f'{s}_delta_{w}'] = grouped[s].transform(
                 lambda x: x - x.shift(w)).fillna(0.0)
     return pd.concat([df, pd.DataFrame(new, index=df.index)], axis=1)
-
+"""
 
 def check_features(df, expected_count, name):
     feats = [c for c in df.columns if c not in NON_FEATURES]
@@ -74,9 +75,12 @@ def main():
     base = [c for c in train.columns if c not in KEY]
     sensors = [c for c in base if c.startswith('sensor_')]
     expected = len(base) + len(sensors) * len(WINDOWS) * 3
-
+"""
     train_f = add_window_features(add_targets_train(train), sensors)
     test_f = add_window_features(add_targets_test(test, rul), sensors)
+"""
+    train_f = window_features(add_targets_train(train), sensors)
+    test_f = window_features(add_targets_test(test, rul), sensors)
 
     feats = check_features(train_f, expected, 'train')
     check_features(test_f, expected, 'test')
