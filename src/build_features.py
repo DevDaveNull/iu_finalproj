@@ -37,7 +37,7 @@ def add_targets_test(df, rul_series):
 
 """
 def add_window_features(df, sensors):
-    """Окна считаются назад: среднее, стандартное отклонение и изменение за окно."""
+    
     df = df.sort_values(KEY).copy()
     grouped = df.groupby('unit_id')
     new = {}
@@ -75,10 +75,10 @@ def main():
     base = [c for c in train.columns if c not in KEY]
     sensors = [c for c in base if c.startswith('sensor_')]
     expected = len(base) + len(sensors) * len(WINDOWS) * 3
-"""
-    train_f = add_window_features(add_targets_train(train), sensors)
-    test_f = add_window_features(add_targets_test(test, rul), sensors)
-"""
+    
+    """train_f = add_window_features(add_targets_train(train), sensors)
+    test_f = add_window_features(add_targets_test(test, rul), sensors)"""
+
     train_f = window_features(add_targets_train(train), sensors)
     test_f = window_features(add_targets_test(test, rul), sensors)
 
