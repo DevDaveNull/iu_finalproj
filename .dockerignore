@@ -1,0 +1,13 @@
+.git
+.venv/
+.env
+data/
+docs/
+notebooks/
+models/
+tests/
+**/__pycache__/
+**/.pytest_cache/
+**/.ipynb_checkpoints/
+.coverage
+.coveragerc

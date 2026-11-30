@@ -1,6 +1,10 @@
+.venv/
 data/raw/
 data/processed/
-/models/
 .env
 __pycache__/
-.ipynb_checkpoints/.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.coverage
+htmlcov/
+/models/
