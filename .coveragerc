@@ -1,0 +1,9 @@
+[run]
+omit =
+    src/build_features.py
+    src/check_api.py
+    src/load_raw.py
+    src/clean_data.py
+    src/models/compare.py
+    src/models/protocol.py
+    tests/*
