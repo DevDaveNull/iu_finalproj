@@ -24,6 +24,18 @@ services:
       - "8000:8000"
     volumes:
       - ./models:/app/models:ro
-
+  pipeline:
+    build: .
+    profiles: ["pipeline"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    command: ["sh", "-c", "python -m src.load_raw && python -m src.clean_data && python -m src.build_features"]
+    volumes:
+      - ./data:/app/data:ro
+      - ./docs:/app/docs
+    depends_on:
+      db:
+        condition: service_healthy
 volumes:
   pgdata:
