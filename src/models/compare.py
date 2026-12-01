@@ -1,3 +1,6 @@
+"""Сравнение алгоритмов и подбор гиперпараметров на одних и тех же фолдах GroupKFold.
+
+"""
 import json
 import os
 import sys
@@ -5,14 +8,11 @@ from pathlib import Path
 
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import GroupKFold, ParameterGrid
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import ParameterGrid
 from sklearn.tree import DecisionTreeClassifier
 from sqlalchemy import create_engine
 
-from src.models.baseline import N_SPLITS, SEED, binary_metrics, get_feature_cols
+from src.models.baseline import SEED, cross_validate, make_logreg
 
 ROOT = Path(__file__).resolve().parents[2]
 DATABASE_URL = os.getenv(
@@ -20,21 +20,21 @@ DATABASE_URL = os.getenv(
     'postgresql+psycopg2://pm_user:pm_pass@localhost:5432/pm_db',
 )
 
-# Каждая модель создаётся функцией, чтобы параметры подставлялись при подборе.
 MODELS = {
-    'logreg': lambda **p: make_pipeline(
-        StandardScaler(),
-        LogisticRegression(class_weight='balanced', max_iter=2000, random_state=SEED, **p)),
+    'logreg': lambda **p: make_logreg(**p),
     'decision_tree': lambda **p: DecisionTreeClassifier(
-        class_weight='balanced', random_state=SEED, **p),
+        **{'class_weight': 'balanced', 'random_state': SEED, **p}),
     'random_forest': lambda **p: RandomForestClassifier(
-        **{'n_estimators': 300, **p}, class_weight='balanced', n_jobs=-1, random_state=SEED),
+        **{'n_estimators': 300, 'class_weight': 'balanced', 'n_jobs': -1,
+           'random_state': SEED, **p}),
     'hist_gb': lambda **p: HistGradientBoostingClassifier(
-        class_weight='balanced', random_state=SEED, **p),
+        **{'class_weight': 'balanced', 'early_stopping': False,
+           'random_state': SEED, **p}),
 }
 
-# Сетки подбора: 2–3 значимых параметра на модель, а не полный перебор.
+# 2–3 значимых параметра на модель
 GRIDS = {
+    'logreg': {'C': [0.01, 0.1, 1.0, 10.0]},
     'decision_tree': {'max_depth': [4, 8, 12, 16], 'min_samples_leaf': [5, 20, 50]},
     'random_forest': {'max_depth': [6, 12, None], 'min_samples_leaf': [1, 5, 20]},
     'hist_gb': {'learning_rate': [0.05, 0.1], 'max_iter': [200, 400], 'max_leaf_nodes': [15, 31]},
@@ -46,18 +46,10 @@ def load_train():
     return pd.read_sql_table('train_fd001', engine, schema='features')
 
 
-def cv_model(name, train_df, threshold=0.5, **params):
-    """GroupKFold по unit_id. Возвращает метрики по каждому фолду."""
-    feats = get_feature_cols(train_df)
-    X, y, groups = train_df[feats], train_df['target'], train_df['unit_id']
-    rows = []
-    for fold, (tr, va) in enumerate(GroupKFold(n_splits=N_SPLITS).split(X, y, groups), start=1):
-        model = MODELS[name](**params).fit(X.iloc[tr], y.iloc[tr])
-        proba = model.predict_proba(X.iloc[va])[:, 1]
-        m = binary_metrics(y.iloc[va], proba, threshold)
-        m['fold'] = fold
-        rows.append(m)
-    return pd.DataFrame(rows)
+def evaluate(name, train_df, **params):
+    """Фолды одной модели с заданными параметрами."""
+    folds, _ = cross_validate(train_df, factory=lambda: MODELS[name](**params))
+    return folds
 
 
 def summarize(folds):
@@ -71,10 +63,9 @@ def summarize(folds):
 
 
 def run_default(train_df):
-    results = {}
-    rows = []
+    results, rows = {}, []
     for name in MODELS:
-        folds = cv_model(name, train_df)
+        folds = evaluate(name, train_df)
         s = summarize(folds)
         results[name] = {'params': {}, 'summary': s, 'folds': folds.to_dict('records')}
         rows.append({'model': name, **s})
@@ -89,7 +80,7 @@ def run_tune(train_df):
     for name, grid in GRIDS.items():
         table = []
         for params in ParameterGrid(grid):
-            folds = cv_model(name, train_df, **params)
+            folds = evaluate(name, train_df, **params)
             table.append({'params': params, **summarize(folds)})
             print(name, params, 'pr_auc_mean =', table[-1]['pr_auc_mean'])
         table.sort(key=lambda r: r['pr_auc_mean'], reverse=True)

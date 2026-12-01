@@ -1,4 +1,4 @@
-"""Baseline-модель: логистическая регрессия с кросс-валидацией по двигателям."""
+"""Общая логика оценки: кросс-валидация по двигателям, метрики, OOF-предсказания."""
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -16,15 +16,16 @@ def get_feature_cols(df):
     return [c for c in df.columns if c not in NON_FEATURES]
 
 
-def make_model():
+def make_logreg(**params):
+    """Логистическая регрессия с масштабированием. Без параметров совпадает с финальной моделью."""
     return make_pipeline(
         StandardScaler(),
-        LogisticRegression(class_weight='balanced', max_iter=2000, random_state=SEED),
+        LogisticRegression(**{'class_weight': 'balanced', 'max_iter': 2000,
+                              'random_state': SEED, **params}),
     )
 
 
 def binary_metrics(y_true, proba, threshold=0.5):
-    """Метрики классификации. Порог по умолчанию 0.5, подбор порога делается отдельно."""
     pred = (proba >= threshold).astype(int)
     tn, fp, fn, tp = confusion_matrix(y_true, pred, labels=[0, 1]).ravel()
     return {
@@ -36,38 +37,34 @@ def binary_metrics(y_true, proba, threshold=0.5):
     }
 
 
-def cross_validate(train_df, threshold=0.5):
-    """GroupKFold по двигателям. Возвращает метрики по каждому фолду и OOF-предсказания."""
+def cross_validate(train_df, threshold=0.5, factory=make_logreg):
+    """GroupKFold по unit_id. factory() возвращает новую модель. Возвращает метрики фолдов и OOF."""
     feats = get_feature_cols(train_df)
-    X = train_df[feats]
-    y = train_df['target']
-    groups = train_df['unit_id']
+    X, y, groups = train_df[feats], train_df['target'], train_df['unit_id']
 
     oof = np.zeros(len(train_df))
-    fold_rows = []
-    gkf = GroupKFold(n_splits=N_SPLITS)
-    for fold, (tr, va) in enumerate(gkf.split(X, y, groups), start=1):
-        model = make_model().fit(X.iloc[tr], y.iloc[tr])
+    rows = []
+    for fold, (tr, va) in enumerate(GroupKFold(n_splits=N_SPLITS).split(X, y, groups), start=1):
+        model = factory().fit(X.iloc[tr], y.iloc[tr])
         proba = model.predict_proba(X.iloc[va])[:, 1]
         oof[va] = proba
         m = binary_metrics(y.iloc[va], proba, threshold)
         m['fold'] = fold
-        fold_rows.append(m)
+        rows.append(m)
 
-    folds = pd.DataFrame(fold_rows)
     oof_df = train_df[['unit_id', 'cycle', 'rul', 'target']].copy()
     oof_df['proba'] = oof
-    return folds, oof_df
+    return pd.DataFrame(rows), oof_df
 
 
-def fit_full(train_df):
-    """Финальная модель на всём train (используется для теста, порог не меняется)."""
+def fit_full(train_df, factory=make_logreg):
+    """Модель на всём переданном train. Возвращает (модель, список признаков)."""
     feats = get_feature_cols(train_df)
-    return make_model().fit(train_df[feats], train_df['target']), feats
+    return factory().fit(train_df[feats], train_df['target']), feats
 
 
 def error_analysis(oof_df, threshold=0.5):
-    """Ошибки на OOF: пропущенные отказы (FN) и ложные тревоги (FP) по двигателям."""
+    """FN и FP по двигателям: где модель пропускает отказы и где даёт ложные тревоги."""
     d = oof_df.copy()
     d['pred'] = (d['proba'] >= threshold).astype(int)
     d['type'] = np.select(
