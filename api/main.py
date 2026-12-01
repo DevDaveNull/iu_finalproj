@@ -1,5 +1,8 @@
 """REST API"""
 import json
+import time
+from src.features_core import window_features, window_features_last
+
 from pathlib import Path
 
 import pandas as pd
@@ -48,19 +51,27 @@ def health():
 
 @app.post('/predict')
 def predict(req: PredictRequest):
+    t0 = time.perf_counter()
     rows = []
     for r in req.readings:
         row = {'unit_id': req.engine_id, 'cycle': r.cycle}
         row.update(zip(OPS, r.op_settings))
         row.update(zip(SENSORS, r.sensors))
         rows.append(row)
-    featured = window_features(pd.DataFrame(rows), sensor_cols)
-    last = featured.sort_values('cycle').iloc[[-1]]
-    proba = float(model.predict_proba(last[feats])[:, 1][0])
+    df = pd.DataFrame(rows)
+    t1 = time.perf_counter()
+
+    x = window_features_last(df, sensor_cols)
+    t2 = time.perf_counter()
+
+    proba = float(model.predict_proba(x[feats].to_numpy().reshape(1, -1))[:, 1][0])
+    t3 = time.perf_counter()
+
+    print(f'сборка {1000*(t1-t0):.1f} мс | признаки {1000*(t2-t1):.1f} мс | модель {1000*(t3-t2):.1f} мс')
     return {
         'engine_id': req.engine_id,
         'cycle': req.readings[-1].cycle,
-        'probability': proba,
+        'probability': round(proba, 6),
         'threshold': threshold,
         'alert': proba >= threshold,
     }
