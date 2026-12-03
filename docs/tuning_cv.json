@@ -1,4 +1,58 @@
 {
+  "logreg": {
+    "best": {
+      "params": {
+        "C": 0.01
+      },
+      "pr_auc_mean": 0.9276,
+      "pr_auc_std": 0.0027,
+      "recall_mean": 0.985,
+      "precision_mean": 0.5595,
+      "fpr_mean": 0.0316
+    },
+    "all": [
+      {
+        "params": {
+          "C": 0.01
+        },
+        "pr_auc_mean": 0.9276,
+        "pr_auc_std": 0.0027,
+        "recall_mean": 0.985,
+        "precision_mean": 0.5595,
+        "fpr_mean": 0.0316
+      },
+      {
+        "params": {
+          "C": 0.1
+        },
+        "pr_auc_mean": 0.9162,
+        "pr_auc_std": 0.0103,
+        "recall_mean": 0.9725,
+        "precision_mean": 0.6143,
+        "fpr_mean": 0.0249
+      },
+      {
+        "params": {
+          "C": 1.0
+        },
+        "pr_auc_mean": 0.91,
+        "pr_auc_std": 0.0165,
+        "recall_mean": 0.9525,
+        "precision_mean": 0.6401,
+        "fpr_mean": 0.0218
+      },
+      {
+        "params": {
+          "C": 10.0
+        },
+        "pr_auc_mean": 0.9048,
+        "pr_auc_std": 0.0181,
+        "recall_mean": 0.9325,
+        "precision_mean": 0.661,
+        "fpr_mean": 0.0195
+      }
+    ]
+  },
   "decision_tree": {
     "best": {
       "params": {
@@ -267,11 +321,11 @@
         "max_iter": 200,
         "max_leaf_nodes": 15
       },
-      "pr_auc_mean": 0.9162,
-      "pr_auc_std": 0.0272,
-      "recall_mean": 0.9262,
-      "precision_mean": 0.7176,
-      "fpr_mean": 0.0153
+      "pr_auc_mean": 0.9182,
+      "pr_auc_std": 0.0211,
+      "recall_mean": 0.8925,
+      "precision_mean": 0.7578,
+      "fpr_mean": 0.0119
     },
     "all": [
       {
@@ -280,83 +334,23 @@
           "max_iter": 200,
           "max_leaf_nodes": 15
         },
-        "pr_auc_mean": 0.9162,
-        "pr_auc_std": 0.0272,
-        "recall_mean": 0.9262,
-        "precision_mean": 0.7176,
-        "fpr_mean": 0.0153
-      },
-      {
-        "params": {
-          "learning_rate": 0.05,
-          "max_iter": 400,
-          "max_leaf_nodes": 15
-        },
-        "pr_auc_mean": 0.9162,
-        "pr_auc_std": 0.0272,
-        "recall_mean": 0.9262,
-        "precision_mean": 0.7176,
-        "fpr_mean": 0.0153
-      },
-      {
-        "params": {
-          "learning_rate": 0.05,
-          "max_iter": 200,
-          "max_leaf_nodes": 31
-        },
-        "pr_auc_mean": 0.9129,
-        "pr_auc_std": 0.0221,
-        "recall_mean": 0.9025,
-        "precision_mean": 0.7413,
-        "fpr_mean": 0.0132
-      },
-      {
-        "params": {
-          "learning_rate": 0.05,
-          "max_iter": 400,
-          "max_leaf_nodes": 31
-        },
-        "pr_auc_mean": 0.9129,
-        "pr_auc_std": 0.0221,
-        "recall_mean": 0.9025,
-        "precision_mean": 0.7413,
-        "fpr_mean": 0.0132
-      },
-      {
-        "params": {
-          "learning_rate": 0.1,
-          "max_iter": 200,
-          "max_leaf_nodes": 15
-        },
-        "pr_auc_mean": 0.9129,
-        "pr_auc_std": 0.0221,
-        "recall_mean": 0.9163,
-        "precision_mean": 0.725,
-        "fpr_mean": 0.0145
-      },
-      {
-        "params": {
-          "learning_rate": 0.1,
-          "max_iter": 400,
-          "max_leaf_nodes": 15
-        },
-        "pr_auc_mean": 0.9129,
-        "pr_auc_std": 0.0221,
-        "recall_mean": 0.9163,
-        "precision_mean": 0.725,
-        "fpr_mean": 0.0145
-      },
-      {
-        "params": {
-          "learning_rate": 0.1,
-          "max_iter": 200,
-          "max_leaf_nodes": 31
-        },
-        "pr_auc_mean": 0.9126,
+        "pr_auc_mean": 0.9182,
         "pr_auc_std": 0.0211,
-        "recall_mean": 0.8912,
-        "precision_mean": 0.7466,
-        "fpr_mean": 0.0126
+        "recall_mean": 0.8925,
+        "precision_mean": 0.7578,
+        "fpr_mean": 0.0119
+      },
+      {
+        "params": {
+          "learning_rate": 0.05,
+          "max_iter": 400,
+          "max_leaf_nodes": 15
+        },
+        "pr_auc_mean": 0.9173,
+        "pr_auc_std": 0.0236,
+        "recall_mean": 0.8775,
+        "precision_mean": 0.7858,
+        "fpr_mean": 0.0101
       },
       {
         "params": {
@@ -364,11 +358,71 @@
           "max_iter": 400,
           "max_leaf_nodes": 31
         },
-        "pr_auc_mean": 0.9126,
-        "pr_auc_std": 0.0211,
-        "recall_mean": 0.8912,
-        "precision_mean": 0.7466,
-        "fpr_mean": 0.0126
+        "pr_auc_mean": 0.917,
+        "pr_auc_std": 0.0219,
+        "recall_mean": 0.855,
+        "precision_mean": 0.8105,
+        "fpr_mean": 0.0084
+      },
+      {
+        "params": {
+          "learning_rate": 0.05,
+          "max_iter": 400,
+          "max_leaf_nodes": 31
+        },
+        "pr_auc_mean": 0.9167,
+        "pr_auc_std": 0.0263,
+        "recall_mean": 0.8625,
+        "precision_mean": 0.798,
+        "fpr_mean": 0.0092
+      },
+      {
+        "params": {
+          "learning_rate": 0.05,
+          "max_iter": 200,
+          "max_leaf_nodes": 31
+        },
+        "pr_auc_mean": 0.9162,
+        "pr_auc_std": 0.0223,
+        "recall_mean": 0.8863,
+        "precision_mean": 0.784,
+        "fpr_mean": 0.0102
+      },
+      {
+        "params": {
+          "learning_rate": 0.1,
+          "max_iter": 200,
+          "max_leaf_nodes": 31
+        },
+        "pr_auc_mean": 0.9152,
+        "pr_auc_std": 0.026,
+        "recall_mean": 0.8562,
+        "precision_mean": 0.8017,
+        "fpr_mean": 0.0089
+      },
+      {
+        "params": {
+          "learning_rate": 0.1,
+          "max_iter": 400,
+          "max_leaf_nodes": 15
+        },
+        "pr_auc_mean": 0.9125,
+        "pr_auc_std": 0.0252,
+        "recall_mean": 0.8588,
+        "precision_mean": 0.8003,
+        "fpr_mean": 0.009
+      },
+      {
+        "params": {
+          "learning_rate": 0.1,
+          "max_iter": 200,
+          "max_leaf_nodes": 15
+        },
+        "pr_auc_mean": 0.9124,
+        "pr_auc_std": 0.0231,
+        "recall_mean": 0.8725,
+        "precision_mean": 0.7863,
+        "fpr_mean": 0.01
       }
     ]
   }

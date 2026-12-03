@@ -36,3 +36,6 @@ typing_extensions==4.16.0
 tzdata==2026.6
 uvicorn==0.54.0
 redis==5.2.1
+confluent-kafka==2.16.2
+pypdf==7.2.0
+requests==2.34.2

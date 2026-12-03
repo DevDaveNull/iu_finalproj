@@ -1,0 +1,234 @@
+{
+  "method": "coefficients of LogisticRegression on standardized features",
+  "top30": [
+    {
+      "feature": "sensor_14_mean_5",
+      "coef": -2.6927275417670575,
+      "abs_coef": 2.6927275417670575,
+      "rank": 1,
+      "base_sensor": "sensor_14"
+    },
+    {
+      "feature": "sensor_7_mean_5",
+      "coef": -2.230561406346041,
+      "abs_coef": 2.230561406346041,
+      "rank": 2,
+      "base_sensor": "sensor_7"
+    },
+    {
+      "feature": "sensor_17_mean_10",
+      "coef": -2.131290484127529,
+      "abs_coef": 2.131290484127529,
+      "rank": 3,
+      "base_sensor": "sensor_17"
+    },
+    {
+      "feature": "sensor_20_mean_5",
+      "coef": -1.9947584832408929,
+      "abs_coef": 1.9947584832408929,
+      "rank": 4,
+      "base_sensor": "sensor_20"
+    },
+    {
+      "feature": "sensor_11_mean_5",
+      "coef": 1.977519408991355,
+      "abs_coef": 1.977519408991355,
+      "rank": 5,
+      "base_sensor": "sensor_11"
+    },
+    {
+      "feature": "sensor_13_mean_5",
+      "coef": 1.6154876976423025,
+      "abs_coef": 1.6154876976423025,
+      "rank": 6,
+      "base_sensor": "sensor_13"
+    },
+    {
+      "feature": "sensor_21_mean_5",
+      "coef": -1.5617533270350341,
+      "abs_coef": 1.5617533270350341,
+      "rank": 7,
+      "base_sensor": "sensor_21"
+    },
+    {
+      "feature": "sensor_9_mean_10",
+      "coef": 1.5060915923476146,
+      "abs_coef": 1.5060915923476146,
+      "rank": 8,
+      "base_sensor": "sensor_9"
+    },
+    {
+      "feature": "sensor_15_mean_5",
+      "coef": 1.4815139072174701,
+      "abs_coef": 1.4815139072174701,
+      "rank": 9,
+      "base_sensor": "sensor_15"
+    },
+    {
+      "feature": "sensor_9",
+      "coef": 1.4059975617320324,
+      "abs_coef": 1.4059975617320324,
+      "rank": 10,
+      "base_sensor": "sensor_9"
+    },
+    {
+      "feature": "sensor_4_mean_10",
+      "coef": -1.3343969117189167,
+      "abs_coef": 1.3343969117189167,
+      "rank": 11,
+      "base_sensor": "sensor_4"
+    },
+    {
+      "feature": "sensor_2_mean_5",
+      "coef": 1.2809898654467409,
+      "abs_coef": 1.2809898654467409,
+      "rank": 12,
+      "base_sensor": "sensor_2"
+    },
+    {
+      "feature": "sensor_9_mean_5",
+      "coef": 1.2591820384910342,
+      "abs_coef": 1.2591820384910342,
+      "rank": 13,
+      "base_sensor": "sensor_9"
+    },
+    {
+      "feature": "sensor_15_mean_10",
+      "coef": 1.2265618361132182,
+      "abs_coef": 1.2265618361132182,
+      "rank": 14,
+      "base_sensor": "sensor_15"
+    },
+    {
+      "feature": "sensor_7",
+      "coef": -1.1751951093839477,
+      "abs_coef": 1.1751951093839477,
+      "rank": 15,
+      "base_sensor": "sensor_7"
+    },
+    {
+      "feature": "sensor_4_mean_5",
+      "coef": 1.113205935481956,
+      "abs_coef": 1.113205935481956,
+      "rank": 16,
+      "base_sensor": "sensor_4"
+    },
+    {
+      "feature": "sensor_7_mean_10",
+      "coef": -0.9359428050337635,
+      "abs_coef": 0.9359428050337635,
+      "rank": 17,
+      "base_sensor": "sensor_7"
+    },
+    {
+      "feature": "sensor_8",
+      "coef": 0.9311621976281128,
+      "abs_coef": 0.9311621976281128,
+      "rank": 18,
+      "base_sensor": "sensor_8"
+    },
+    {
+      "feature": "sensor_4",
+      "coef": -0.9260283553210577,
+      "abs_coef": 0.9260283553210577,
+      "rank": 19,
+      "base_sensor": "sensor_4"
+    },
+    {
+      "feature": "sensor_11",
+      "coef": 0.7846608347112244,
+      "abs_coef": 0.7846608347112244,
+      "rank": 20,
+      "base_sensor": "sensor_11"
+    },
+    {
+      "feature": "sensor_11_mean_10",
+      "coef": 0.7511446663357941,
+      "abs_coef": 0.7511446663357941,
+      "rank": 21,
+      "base_sensor": "sensor_11"
+    },
+    {
+      "feature": "sensor_12_std_10",
+      "coef": 0.7335261582526251,
+      "abs_coef": 0.7335261582526251,
+      "rank": 22,
+      "base_sensor": "sensor_12"
+    },
+    {
+      "feature": "sensor_13",
+      "coef": -0.6766112266454849,
+      "abs_coef": 0.6766112266454849,
+      "rank": 23,
+      "base_sensor": "sensor_13"
+    },
+    {
+      "feature": "sensor_20_mean_10",
+      "coef": 0.6524876019903652,
+      "abs_coef": 0.6524876019903652,
+      "rank": 24,
+      "base_sensor": "sensor_20"
+    },
+    {
+      "feature": "sensor_7_delta_5",
+      "coef": 0.6479587175109984,
+      "abs_coef": 0.6479587175109984,
+      "rank": 25,
+      "base_sensor": "sensor_7"
+    },
+    {
+      "feature": "sensor_17_mean_5",
+      "coef": 0.6452585532800093,
+      "abs_coef": 0.6452585532800093,
+      "rank": 26,
+      "base_sensor": "sensor_17"
+    },
+    {
+      "feature": "sensor_14_delta_10",
+      "coef": -0.60518914641975,
+      "abs_coef": 0.60518914641975,
+      "rank": 27,
+      "base_sensor": "sensor_14"
+    },
+    {
+      "feature": "sensor_15_std_10",
+      "coef": -0.5998247163144397,
+      "abs_coef": 0.5998247163144397,
+      "rank": 28,
+      "base_sensor": "sensor_15"
+    },
+    {
+      "feature": "sensor_2",
+      "coef": -0.5567607924169699,
+      "abs_coef": 0.5567607924169699,
+      "rank": 29,
+      "base_sensor": "sensor_2"
+    },
+    {
+      "feature": "sensor_3_std_10",
+      "coef": 0.555091794639423,
+      "abs_coef": 0.555091794639423,
+      "rank": 30,
+      "base_sensor": "sensor_3"
+    }
+  ],
+  "share_by_base_sensor": {
+    "sensor_7": 5.5297,
+    "sensor_14": 4.9906,
+    "sensor_9": 4.9419,
+    "sensor_15": 4.3802,
+    "sensor_11": 4.354,
+    "sensor_4": 4.0951,
+    "sensor_17": 3.7445,
+    "sensor_20": 3.2244,
+    "sensor_13": 3.1104,
+    "sensor_21": 3.0407,
+    "sensor_2": 2.7641,
+    "sensor_12": 2.3218,
+    "sensor_8": 2.1442,
+    "sensor_3": 1.4905,
+    "op_setting_2": 0.0751,
+    "op_setting_1": 0.0343
+  },
+  "n_features": 100
+}
