@@ -50,3 +50,14 @@ BEGIN
     RETURN n;
 END;
 $$;
+
+CREATE TABLE IF NOT EXISTS feature_store.engine_type_attributes (
+    model        text PRIMARY KEY,
+    thrust_lbf   integer NOT NULL,
+    bypass_ratio double precision NOT NULL,
+    spool_count  integer NOT NULL,
+    document_id  text NOT NULL,
+    source_url   text NOT NULL,
+    pdf_sha256   text NOT NULL,
+    fetched_at   timestamptz NOT NULL
+);
