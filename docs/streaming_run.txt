@@ -1,0 +1,8 @@
+telemetry.raw:0:5734
+telemetry.raw:1:4754
+telemetry.raw:2:2608
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+feature-writers telemetry.raw   0          5734            5734            0               -               -               -
+feature-writers telemetry.raw   1          4754            4754            0               -               -               -
+feature-writers telemetry.raw   2          2608            2608            0               -               -               -

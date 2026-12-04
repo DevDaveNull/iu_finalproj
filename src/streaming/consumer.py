@@ -13,7 +13,7 @@ GROUP_ID = os.getenv('CONSUMER_GROUP', 'feature-writers')
 DATABASE_URL = os.getenv('DATABASE_URL', 'postgresql+psycopg2://pm_user:pm_pass@localhost:5432/pm_db')
 REDIS_URL = os.getenv('REDIS_URL', 'redis://localhost:6379/0')
 DATASET = 'test_fd001'
-IDLE_LIMIT = 30  # секунд без сообщений до выхода
+IDLE_LIMIT = 120  # секунд без сообщений до выхода
 
 
 def window_mean(history, sensor, w):
@@ -58,19 +58,19 @@ def write_offline(engine, unit_id, cycle, f):
 def write_online(client, unit_id, cycle, f):
     # Ключ с датасетом, чтобы не перезаписывать признаки train из materialize()
     payload = {'cycle': cycle, **f}
-    client.set(f'feature:test:{unit_id}', json.dumps(payload))
+    client.set(f'feature:test_fd001:{unit_id}', json.dumps(payload))
 
 
 def main():
     engine = create_engine(DATABASE_URL)
-    client = redis.Redis.from_url(REDIS_URL, decode_responses=True)
+    client = redis.Redis.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=5, socket_timeout=10, retry_on_timeout=True, health_check_interval=30)
     consumer = Consumer({
         'bootstrap.servers': BOOTSTRAP,
         'group.id': GROUP_ID,
         'auto.offset.reset': 'earliest',
         'enable.auto.commit': False,
     })
-    consumer.subscribe([TOPIC])
+    consumer.subscribe([TOPIC], on_assign=lambda c, ps: print('назначены партиции:', sorted(p.partition for p in ps), flush=True))
 
     history = {}   # unit_id -> последние 10 строк датчиков (окно для признаков)
     processed = 0
