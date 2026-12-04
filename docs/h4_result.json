@@ -1,0 +1,17 @@
+{
+  "hypothesis": "H4: правило 2 из 3 снижает FPR не менее чем на 30 % при Recall >= 0.85",
+  "single": {
+    "recall": 0.8812,
+    "fpr": 0.0117,
+    "fp": 184,
+    "fn": 76
+  },
+  "two_of_three": {
+    "recall": 0.8313,
+    "fpr": 0.0082,
+    "fp": 129,
+    "fn": 108
+  },
+  "fpr_reduction": 0.2989,
+  "confirmed": false
+}

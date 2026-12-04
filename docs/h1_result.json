@@ -1,0 +1,11 @@
+{
+  "hypothesis": "H1: M1 превосходит B0 по PR-AUC",
+  "pr_auc_m1": 0.8991,
+  "pr_auc_b0": 0.896,
+  "ci95_diff": [
+    -0.0118,
+    0.0173
+  ],
+  "bootstrap_iterations": 10000,
+  "confirmed": false
+}
