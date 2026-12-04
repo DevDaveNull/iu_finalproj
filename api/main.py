@@ -67,11 +67,11 @@ def predict(req: PredictRequest):
     proba = float(model.predict_proba(x[feats].to_numpy().reshape(1, -1))[:, 1][0])
     t3 = time.perf_counter()
 
-    print(f'сборка {1000*(t1-t0):.1f} мс | признаки {1000*(t2-t1):.1f} мс | модель {1000*(t3-t2):.1f} мс')
+
     return {
         'engine_id': req.engine_id,
         'cycle': req.readings[-1].cycle,
-        'probability': round(proba, 6),
+        'probability': proba,
         'threshold': threshold,
         'alert': proba >= threshold,
     }

@@ -106,7 +106,27 @@ def class_balance(df, target='target'):
         'engines_total': int(df['unit_id'].nunique()),
     }
 
+def outliers_by_rul_zone(df, cols, bins=(-1, 7, 30, 100, 10_000),
+                         labels=('0-7', '8-30', '31-100', '101+')):
+    """Доля выбросов IQR по зонам оставшегося ресурса. Границы IQR берутся по всему df."""
+    zone = pd.cut(df['rul'], bins=list(bins), labels=list(labels))
+    rows = []
+    for c in cols:
+        q1, q3 = df[c].quantile([0.25, 0.75])
+        iqr = q3 - q1
+        out = (df[c] < q1 - 1.5 * iqr) | (df[c] > q3 + 1.5 * iqr)
+        share = out.groupby(zone, observed=False).mean().round(4)
+        row = {'feature': c}
+        row.update({str(k): float(v) for k, v in share.items()})
+        row['all'] = round(float(out.mean()), 4)
+        rows.append(row)
+    return pd.DataFrame(rows).set_index('feature')
 
+
+def _print_table(title, df):
+    print(f'\n== {title}')
+    print(df.to_string())
+    
 def save_figures(corr, balance, outliers):
     """Графики. Нужен matplotlib; если его нет, графики пропускаются с сообщением."""
     try:
@@ -170,7 +190,7 @@ def _to_json_value(o):
     return str(o)
 
 
-def main():
+def main(quiet=False):
     engine = create_engine(DATABASE_URL)
     raw = pd.read_sql_table('train_fd001', engine, schema='raw')
     cleaned = pd.read_sql_table('train_fd001', engine, schema='cleaned')
@@ -189,36 +209,67 @@ def main():
     outliers = iqr_outliers(cleaned, feats)
     describe = numeric_summary(cleaned, feats)
     tcorr = target_correlation(cleaned, feats)
+    zones = outliers_by_rul_zone(cleaned, feats)
 
     DOCS.mkdir(parents=True, exist_ok=True)
     describe.to_csv(DOCS / 'eda_describe.csv')
     high.to_csv(DOCS / 'eda_corr_high.csv', index=False)
     figures = save_figures(corr, balance, outliers)
 
+    raw_s = structure_summary(raw)
+    clean_s = structure_summary(cleaned)
     result = {
         'horizon_cycles': HORIZON,
-        'raw_structure': structure_summary(raw),
-        'cleaned_structure': structure_summary(cleaned),
+        'raw_structure': raw_s,
+        'cleaned_structure': clean_s,
         'dropped_columns_raw_to_cleaned': dropped,
         'categorical': categorical_summary(cleaned),
         'class_balance': balance,
         'target_correlation_top10': tcorr.head(10).to_dict(),
         'high_correlation_pairs': high.to_dict('records'),
         'outliers_iqr': outliers.reset_index().to_dict('records'),
+        'outliers_by_rul_zone': zones.reset_index().to_dict('records'),
         'figures': figures,
     }
     out = DOCS / 'eda.json'
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2, default=_to_json_value),
                    encoding='utf-8')
 
-    print('raw:', result['raw_structure']['rows'], 'строк,', result['raw_structure']['columns'], 'колонок')
-    print('cleaned:', result['cleaned_structure']['rows'], 'строк,', result['cleaned_structure']['columns'], 'колонок')
-    print('удалено колонок:', dropped)
-    print('баланс:', balance)
-    print('пар с |r| > %.2f: %d' % (CORR_THR, len(high)))
-    print('графики:', figures or 'не построены')
-    print('сохранено:', out)
+    if quiet:
+        print('сохранено:', out)
+        return
+
+    print('== 1. Структура')
+    print(f"raw:     {raw_s['rows']} строк, {raw_s['columns']} колонок, "
+          f"{raw_s['engines']} двигателей, пропусков {raw_s['nulls_total']}, "
+          f"дубликатов ключа {raw_s['duplicate_keys']}")
+    print(f"cleaned: {clean_s['rows']} строк, {clean_s['columns']} колонок, "
+          f"{clean_s['engines']} двигателей, пропусков {clean_s['nulls_total']}")
+    print('циклов на двигатель (raw):', raw_s['max_cycle_per_engine'])
+    print('удалены колонки:', dropped)
+    print('категориальные признаки:', result['categorical'].get('columns') or 'нет')
+
+    _print_table('2. Описательная статистика (cleaned, признаки)',
+                 describe[['mean', 'std', 'min', '50%', 'max', 'skew', 'kurtosis', 'nunique']])
+
+    print('\n== 3. Баланс классов')
+    for k, v in balance.items():
+        print(f'{k}: {v}')
+
+    _print_table('4. Выбросы IQR (1.5·IQR), доля строк',
+                 outliers[['n_outliers', 'share', 'lower', 'upper']])
+    _print_table('5. Выбросы по зонам RUL (доля строк в зоне)', zones)
+
+    print(f'\n== 6. Пары с |r| > {CORR_THR}')
+    print(high.to_string(index=False) if len(high) else 'нет')
+
+    print('\n== 7. Топ-10 корреляций с target')
+    print(tcorr.head(10).to_string())
+
+    print('\n== Графики:', figures or 'не построены')
+    print('== Сохранено:', out)
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    main(quiet='--quiet' in sys.argv)

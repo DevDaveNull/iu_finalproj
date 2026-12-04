@@ -1,4 +1,4 @@
-"""Общая логика оценки: кросс-валидация по двигателям, метрики, OOF-предсказания."""
+"""Общая логика оценки кросс-валидация по двигателям, метрики, OOF-предсказания."""
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -37,8 +37,12 @@ def binary_metrics(y_true, proba, threshold=0.5):
     }
 
 
-def cross_validate(train_df, threshold=0.5, factory=make_logreg):
-    """GroupKFold по unit_id. factory() возвращает новую модель. Возвращает метрики фолдов и OOF."""
+def cross_validate(train_df, threshold=0.5, factory=make_logreg, with_train=False):
+    """GroupKFold по unit_id. factory() возвращает новую модель.
+
+    Возвращает (метрики фолдов на test, OOF-предсказания). Если with_train=True,
+    в метриках фолда добавляются поля train_* с метриками на обучающей части того же фолда.
+    """
     feats = get_feature_cols(train_df)
     X, y, groups = train_df[feats], train_df['target'], train_df['unit_id']
 
@@ -50,6 +54,10 @@ def cross_validate(train_df, threshold=0.5, factory=make_logreg):
         oof[va] = proba
         m = binary_metrics(y.iloc[va], proba, threshold)
         m['fold'] = fold
+        if with_train:
+            p_tr = model.predict_proba(X.iloc[tr])[:, 1]
+            mt = binary_metrics(y.iloc[tr], p_tr, threshold)
+            m.update({f'train_{k}': v for k, v in mt.items()})
         rows.append(m)
 
     oof_df = train_df[['unit_id', 'cycle', 'rul', 'target']].copy()
