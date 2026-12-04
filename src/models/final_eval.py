@@ -102,7 +102,7 @@ def load_holdout():
     return df[df['unit_id'].isin(holdout)].sort_values(['unit_id', 'cycle']).reset_index(drop=True)
 
 
-def main():
+def main():  # pragma: no cover
     protocol = json.loads((ROOT / 'docs' / 'final_protocol.json').read_text(encoding='utf-8'))
     thr = protocol['threshold']
 

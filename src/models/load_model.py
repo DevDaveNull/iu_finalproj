@@ -25,7 +25,7 @@ def load_final_model():
     env_path = MODELS / 'environment.json'
     for p in [model_path, feats_path, env_path]:
         if not p.exists():
-            raise ModelLoadError(f'нет файла: {p.relative_to(ROOT)}')
+            raise ModelLoadError(f'нет файла: {p}')
 
     model = joblib.load(model_path)
     feats = json.loads(feats_path.read_text(encoding='utf-8'))

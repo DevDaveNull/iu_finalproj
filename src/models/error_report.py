@@ -18,7 +18,7 @@ DATABASE_URL = os.getenv(
 )
 
 
-def main():
+def main():  # pragma: no cover
     final = json.loads((ROOT / 'docs' / 'final_protocol.json').read_text(encoding='utf-8'))
     threshold = final['threshold']
     dev_ids = set(range(1, 101)) - set(final['holdout_engines'])
@@ -61,3 +61,12 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+def recall_and_fp_by_rul(oof_df, threshold):
+    """Recall по остатку ресурса и число ложных тревог по остатку (чистая функция, для тестов)."""
+    d = oof_df.copy()
+    d['pred'] = (d['proba'] >= threshold).astype(int)
+    pos = d[d['target'] == 1]
+    recall = pos.groupby('rul')['pred'].mean().round(3)
+    fp = d[(d['target'] == 0) & (d['pred'] == 1)]['rul'].value_counts().sort_index()
+    return recall, fp

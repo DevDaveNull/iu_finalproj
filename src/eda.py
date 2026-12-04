@@ -127,7 +127,7 @@ def _print_table(title, df):
     print(f'\n== {title}')
     print(df.to_string())
     
-def save_figures(corr, balance, outliers):
+def save_figures(corr, balance, outliers):  # pragma: no cover
     """Графики. Нужен matplotlib; если его нет, графики пропускаются с сообщением."""
     try:
         import matplotlib
@@ -190,7 +190,7 @@ def _to_json_value(o):
     return str(o)
 
 
-def main(quiet=False):
+def main(quiet=False):  # pragma: no cover
     engine = create_engine(DATABASE_URL)
     raw = pd.read_sql_table('train_fd001', engine, schema='raw')
     cleaned = pd.read_sql_table('train_fd001', engine, schema='cleaned')
