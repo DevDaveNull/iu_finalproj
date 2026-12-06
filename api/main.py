@@ -1,11 +1,13 @@
 """REST API"""
 import json
 import logging
+import threading
+from collections import deque
 from pathlib import Path
 from time import perf_counter
 
 import pandas as pd
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from pydantic import BaseModel, Field, field_validator
 
 from src.features_core import window_features_last
@@ -51,6 +53,66 @@ class PredictResponse(BaseModel):
 
 app = FastAPI(title='API предсказания выхода из строя двигателя')
 
+# Простой мониторинг в памяти процесса (без внешних зависимостей).
+# Формат /metrics совместим с Prometheus, поэтому позже его можно подключить как есть.
+LATENCY_WINDOW = 1000  # по скольким последним запросам считаются квантили
+BUCKETS_MS = (5, 10, 25, 50, 100, 250)
+_lock = threading.Lock()
+_stats = {'requests': 0, 'alerts': 0, 'errors': 0, 'latency_sum_ms': 0.0,
+          'prob_sum': 0.0, 'buckets': [0] * len(BUCKETS_MS), 'slow_50ms': 0}
+_latencies = deque(maxlen=LATENCY_WINDOW)
+
+
+def _record(latency_ms, proba, alert):
+    with _lock:
+        _stats['requests'] += 1
+        _stats['alerts'] += int(alert)
+        _stats['latency_sum_ms'] += latency_ms
+        _stats['prob_sum'] += proba
+        _stats['slow_50ms'] += int(latency_ms >= 50)
+        for i, b in enumerate(BUCKETS_MS):
+            if latency_ms <= b:
+                _stats['buckets'][i] += 1
+        _latencies.append(latency_ms)
+
+
+def _quantile(values, q):
+    if not values:
+        return 0.0
+    s = sorted(values)
+    return s[min(len(s) - 1, int(q * len(s)))]
+
+
+@app.get('/metrics')
+def metrics():
+    """Метрики сервиса в текстовом формате Prometheus."""
+    with _lock:
+        s = dict(_stats)
+        buckets = list(_stats['buckets'])
+        lat = list(_latencies)
+    n = s['requests']
+    lines = [
+        '# TYPE predict_requests_total counter',
+        f'predict_requests_total {n}',
+        '# TYPE predict_alerts_total counter',
+        f'predict_alerts_total {s["alerts"]}',
+        '# TYPE predict_slow_requests_total counter',
+        f'predict_slow_requests_total {s["slow_50ms"]}',
+        '# TYPE predict_alert_rate gauge',
+        f'predict_alert_rate {s["alerts"] / n if n else 0.0:.6f}',
+        '# TYPE predict_probability_mean gauge',
+        f'predict_probability_mean {s["prob_sum"] / n if n else 0.0:.6f}',
+        '# TYPE predict_latency_ms histogram',
+    ]
+    lines += [f'predict_latency_ms_bucket{{le="{b}"}} {c}' for b, c in zip(BUCKETS_MS, buckets)]
+    lines += [f'predict_latency_ms_bucket{{le="+Inf"}} {n}',
+              f'predict_latency_ms_sum {s["latency_sum_ms"]:.3f}',
+              f'predict_latency_ms_count {n}',
+              '# TYPE predict_latency_ms_quantile gauge']
+    for q in (0.5, 0.95, 0.99):
+        lines.append(f'predict_latency_ms_quantile{{q="{q}"}} {_quantile(lat, q):.3f}')
+    return Response('\n'.join(lines) + '\n', media_type='text/plain; version=0.0.4')
+
 
 @app.get('/health')
 def health():
@@ -69,11 +131,14 @@ def predict(req: PredictRequest):
     df = pd.DataFrame(rows)
     x = window_features_last(df, sensor_cols)
     proba = float(model.predict_proba(x[feats].to_numpy().reshape(1, -1))[:, 1][0])
-    log.debug('predict engine=%s время %.1f мс', req.engine_id, (perf_counter() - t0) * 1000)
+    latency_ms = (perf_counter() - t0) * 1000
+    alert = proba >= threshold
+    _record(latency_ms, proba, alert)
+    log.debug('predict engine=%s время %.1f мс', req.engine_id, latency_ms)
     return PredictResponse(
         engine_id=req.engine_id,
         cycle=req.readings[-1].cycle,
         probability=proba,
         threshold=threshold,
-        alert=proba >= threshold,
+        alert=alert,
     )
