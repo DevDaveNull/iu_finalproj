@@ -1,20 +1,24 @@
 """REST API"""
 import json
 import logging
+import os
 import threading
 from collections import deque
 from pathlib import Path
 from time import perf_counter
 
 import pandas as pd
-from fastapi import FastAPI, Response
+import redis
+from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel, Field, field_validator
 
 from src.features_core import window_features_last
 from src.models.load_model import load_final_model
+from src.streaming.scoring import DATASET, prediction_key
 
 log = logging.getLogger('api')
 MODELS = Path(__file__).resolve().parents[1] / 'models'
+REDIS_URL = os.getenv('REDIS_URL', 'redis://localhost:6379/0')
 MIN_HISTORY = 11  # самое длинное окно 10 циклов + 1
 SENSORS = [f'sensor_{i}' for i in range(1, 22)]
 OPS = ['op_setting_1', 'op_setting_2', 'op_setting_3']
@@ -59,7 +63,8 @@ LATENCY_WINDOW = 1000  # по скольким последним запроса
 BUCKETS_MS = (5, 10, 25, 50, 100, 250)
 _lock = threading.Lock()
 _stats = {'requests': 0, 'alerts': 0, 'errors': 0, 'latency_sum_ms': 0.0,
-          'prob_sum': 0.0, 'buckets': [0] * len(BUCKETS_MS), 'slow_50ms': 0}
+          'prob_sum': 0.0, 'buckets': [0] * len(BUCKETS_MS), 'slow_50ms': 0,
+          'stream_reads': 0, 'stream_alerts': 0}
 _latencies = deque(maxlen=LATENCY_WINDOW)
 
 
@@ -102,6 +107,10 @@ def metrics():
         f'predict_alert_rate {s["alerts"] / n if n else 0.0:.6f}',
         '# TYPE predict_probability_mean gauge',
         f'predict_probability_mean {s["prob_sum"] / n if n else 0.0:.6f}',
+        '# TYPE stream_prediction_reads_total counter',
+        f'stream_prediction_reads_total {s["stream_reads"]}',
+        '# TYPE stream_prediction_alerts_total counter',
+        f'stream_prediction_alerts_total {s["stream_alerts"]}',
         '# TYPE predict_latency_ms histogram',
     ]
     lines += [f'predict_latency_ms_bucket{{le="{b}"}} {c}' for b, c in zip(BUCKETS_MS, buckets)]
@@ -142,3 +151,31 @@ def predict(req: PredictRequest):
         threshold=threshold,
         alert=alert,
     )
+
+
+_redis = None
+
+
+def get_redis():
+    global _redis
+    if _redis is None:
+        _redis = redis.Redis.from_url(REDIS_URL, decode_responses=True,
+                                      socket_connect_timeout=2, socket_timeout=2)
+    return _redis
+
+
+@app.get('/engines/{engine_id}/prediction', response_model=PredictResponse)
+def stream_prediction(engine_id: int):
+    """Последний прогноз двигателя, посчитанный consumer по потоку Kafka (читается из Redis)."""
+    try:
+        raw = get_redis().get(prediction_key(engine_id))
+    except redis.RedisError:
+        raise HTTPException(503, 'online-хранилище недоступно')
+    if raw is None:
+        raise HTTPException(404, f'для двигателя {engine_id} прогноза в потоке пока нет '
+                                 f'(набор {DATASET}, нужно не меньше {MIN_HISTORY} циклов)')
+    p = json.loads(raw)
+    with _lock:
+        _stats['stream_reads'] += 1
+        _stats['stream_alerts'] += int(p['alert'])
+    return PredictResponse(engine_id=engine_id, **p)
