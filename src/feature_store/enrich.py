@@ -18,7 +18,7 @@ SOURCE_PAGE = 'https://ntrs.nasa.gov/citations/20120003211'
 PDF_URL = 'https://ntrs.nasa.gov/api/citations/20120003211/downloads/20120003211.pdf?attachment=true'
 DOC_ID = 'NASA/TM-2012-217432'  # сверить с карточкой документа
 MODEL_NAME = 'CMAPSS'
-USER_AGENT = os.getenv('ENRICH_USER_AGENT', 'CMAPSS-Student-Project/1.0 (contact: CHANGE-ME)')
+USER_AGENT = os.getenv('ENRICH_USER_AGENT', 'CMAPSS-Student-Project/1.0 (contact: https://github.com/DevDaveNull/iu_finalproj)')
 PAUSE_S = 3
 DATABASE_URL = os.getenv('DATABASE_URL', 'postgresql+psycopg2://pm_user:pm_pass@localhost:5432/pm_db')
 REDIS_URL = os.getenv('REDIS_URL', 'redis://localhost:6379/0')

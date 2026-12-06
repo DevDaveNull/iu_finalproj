@@ -50,9 +50,9 @@ def main():
         hist = raw[(raw['unit_id'] == uid) & (raw['cycle'] <= cyc)].sort_values('cycle')
         if len(hist) < ENGINE_CYCLES:
             continue
-        api_p.append(predict(make_request(hist))['probability'])
+        api_p.append(predict(make_request(hist)).probability)
         row = feat[(feat['unit_id'] == uid) & (feat['cycle'] == cyc)][feats]
-        ref_p.append(float(model.predict_proba(row)[:, 1][0]))
+        ref_p.append(float(model.predict_proba(row.to_numpy())[:, 1][0]))
 
     api_p, ref_p = np.array(api_p), np.array(ref_p)
     diff = np.abs(api_p - ref_p)
