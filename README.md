@@ -88,6 +88,18 @@ docker compose logs consumer
 
 Для запуска со стороны хоста (без контейнеров) используйте `KAFKA_BOOTSTRAP=localhost:9092`.
 
+## Слой Enriched
+
+`enriched.train_fd001` и `enriched.test_fd001` = признаки из `features` + атрибуты типа двигателя из `feature_store.engine_type_attributes` (тяга, степень двухконтурности, число валов; источник: технический отчёт NASA). Порядок:
+
+```bash
+docker compose build pipeline   # образ нужно пересобрать: добавлены sql/enriched.sql и build_enriched.py
+docker compose run --rm -e REDIS_URL=redis://redis:6379/0 pipeline python -m src.feature_store.enrich   # скрейпинг PDF -> Postgres и Redis
+docker compose run --rm pipeline python -m src.feature_store.build_enriched  # сборка слоя enriched
+```
+
+Все двигатели FD001 одного типа, поэтому добавленные столбцы одинаковы для каждой строки. Слой показывает схему обогащения, на качество модели он не влияет, модель его не использует.
+
 ## Тестирование
 
 ```bash
