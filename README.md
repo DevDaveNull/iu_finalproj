@@ -106,7 +106,8 @@ docker compose run --rm pipeline python -m src.feature_store.build_enriched  # �
 python -m pytest tests/ --cov=src --cov=api --cov-report=term-missing
 ```
 
-17 тестов, покрытие модулей логики 63 %. В измерение входят `features_core`, `api`, `models/baseline`, `models/threshold`, `models/load_model`. Скрипты запуска (`load_raw`, `clean_data`, `build_features`, `compare`, `protocol`, `check_api`) исключены в `.coveragerc`: они проверяются запуском пайплайна и проверочными командами.
+58 тестов, покрытие модулей логики 61 %. Весь код покрыт юнит тестами, в том числе в измерение входят `features_core`, `api`, `models/baseline`, `models/threshold`, `models/load_model`. Скрипты запуска (`load_raw`, `clean_data`, `build_features`, `compare`, `protocol`, `check_api`) исключены в `.coveragerc`, так как они только читают и пишут PostgreSQL и файлы, поэтому проверяются запуском пайплайна в Docker и сверкой с базой (check_api.py сравнивает признаки сервиса с обучающими).
+Интеграционных тестов с реальной базой, Redis и Kafka в проекте нет. Их роль выполняют запуски из разделов «Запуск» и «Потоковая обработка» и проверка счётчиков (lag равен 0, число строк в хранилище совпадает с числом сообщений).
 
 ## Ограничения
 
